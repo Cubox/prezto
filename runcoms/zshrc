@@ -34,7 +34,9 @@ if [[ "$HOSTNAME" == "Akimed.local" ]]; then
     # Scaleway CLI autocomplete initialization.
     eval "$(scw autocomplete script shell=zsh)"
 
-    export PATH="/Users/andypilate/.local/bin:$PATH"
+    if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
+        path=("$HOME/.local/bin" $path)
+    fi
 fi
 
 if [[ "$TERM" == "screen" ]] || [[ "$TERM" == "xterm" ]]; then
@@ -55,4 +57,12 @@ export NVM_DIR="$HOME/.nvm"
 
 if [[ -s "$HOME/.safe-chain/scripts/init-posix.sh" ]]; then
     source "$HOME/.safe-chain/scripts/init-posix.sh"
+fi
+
+if [[ "$HOST" == "Akimed.local" ]]; then
+    [[ -s "$HOME/.bun/_bun" ]] && source "$HOME/.bun/_bun"
+
+    if [[ -r "${OP_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/op}/plugins.sh" ]]; then
+        source "${OP_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/op}/plugins.sh"
+    fi
 fi

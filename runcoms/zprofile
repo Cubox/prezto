@@ -61,6 +61,8 @@ if [[ -x /opt/homebrew/bin/brew ]]; then
 fi
 if [[ -s "$HOME/.local/bin/env" ]]; then
   source "$HOME/.local/bin/env"
+elif [[ "$HOST" == "Akimed.local" && -d "$HOME/.local/bin" ]]; then
+  path=("$HOME/.local/bin" $path)
 fi
 
 if [[ -s "$HOME/.safe-chain/scripts/init-posix.sh" ]]; then
@@ -89,4 +91,17 @@ if [[ "$HOSTNAME" == "Akimed.local" ]]; then
     # Added by OrbStack: command-line tools and integration
     # Comment this line if you don't want it to be added again.
     source ~/.orbstack/shell/init.zsh 2>/dev/null || :
+fi
+
+if [[ "$HOST" == "Akimed.local" ]]; then
+    # Non-interactive SSH and Codex shells skip .zshrc.
+    if [[ ! -o interactive && -r "${OP_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/op}/plugins.sh" ]]; then
+        source "${OP_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/op}/plugins.sh"
+    fi
+
+    if [[ -n ${SSH_CONNECTION:-} &&
+          ${CODEX_REMOTE_PAYLOAD:-} == *' app-server --listen '* &&
+          $(ulimit -Sn) == <0-4095> ]]; then
+        ulimit -Sn 4096 || exit 1
+    fi
 fi
